@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nandani Special 💖✨</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb);
+      font-family: 'Comic Sans MS', cursive;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .page { display: none; }
+    .active { display: block; }
+    h1 { font-size: 3em; color: #fff; }
+    .bounce { animation: bounce 2s infinite; }
+    .glow { color: #fff; text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4; }
+    .rainbow { animation: rainbow 5s infinite; font-size: 1.5em; }
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 24px;
+      background: #ff69b4;
+      color: white;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: bold;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .btn:hover { background: #ff1493; }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    @keyframes rainbow {
+      0% { color: red; }
+      20% { color: orange; }
+      40% { color: yellow; }
+      60% { color: green; }
+      80% { color: blue; }
+      100% { color: violet; }
+    }
+    canvas#fireworks {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Page -->
+  <div id="home" class="page active">
+    <h1 class="bounce">💖 Hey Nandani 💖</h1>
+    <p class="glow">This is a crazy cute site just for you!</p>
+    <div class="btn" onclick="showPage('love')">See My Love →</div>
+  </div>
+
+  <!-- Love Page -->
+  <div id="love" class="page">
+    <h1 class="glow">🌸 Nandani, You’re the Best 🌸</h1>
+    <p class="rainbow">You’re my sweetest sister and I love you endlessly 💖✨🌈</p>
+    <div class="btn" onclick="showPage('surprise')">Ready for a Surprise? 🎉</div>
+  </div>
+
+  <!-- Surprise Page -->
+  <div id="surprise" class="page">
+    <h1 class="bounce">🎆 Surprise for Nandani 🎆</h1>
+    <p class="glow">Click anywhere for fireworks & confetti!</p>
+    <div class="btn" onclick="showPage('home')">Back to Home 🏠</div>
+    <canvas id="fireworks"></canvas>
+  </div>
+
+  <script>
+    // Page switching
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Fireworks effect
+    const canvas = document.getElementById("fireworks");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      function random(min, max) { return Math.random() * (max - min) + min; }
+
+      function Firework(x, y) {
+        this.x = x; this.y = y;
+        this.particles = [];
+        for (let i = 0; i < 50; i++) {
+          this.particles.push({
+            x: x, y: y,
+            vx: random(-5,5), vy: random(-5,5),
+            alpha: 1
+          });
+        }
+      }
+
+      Firework.prototype.draw = function() {
+        this.particles.forEach(p => {
+          ctx.fillStyle = `rgba(${Math.floor(random(0,255))},${Math.floor(random(0,255))},${Math.floor(random(0,255))},${p.alpha})`;
+          ctx.fillRect(p.x, p.y, 4, 4);
+          p.x += p.vx; p.y += p.vy;
+          p.alpha -= 0.02;
+        });
+      };
+
+      let fireworks = [];
+      document.body.addEventListener("click", e => {
+        if (document.getElementById("surprise").classList.contains("active")) {
+          fireworks.push(new Firework(e.clientX, e.clientY));
+        }
+      });
+
+      function animate() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        fireworks.forEach((fw, i) => {
+          fw.draw();
+          fw.particles = fw.particles.filter(p => p.alpha > 0);
+          if (fw.particles.length === 0) fireworks.splice(i,1);
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
